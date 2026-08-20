@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segurança e Direitos Digitais para Idosos</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --font-base-size: 20px;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-header: #1e3a8a;
+            --text-main: #0f172a;
+            --text-muted: #334155;
+            --text-header: #ffffff;
+            --border-color: #cbd5e1;
+            --accent-primary: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-focus: #f59e0b;
+            --highlight-bg: #fef08a;
+            --highlight-text: #000000;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* High Contrast Theme */
+        body.high-contrast {
+            --bg-main: #000000 !important;
+            --bg-card: #000000 !important;
+            --bg-header: #000000 !important;
+            --text-main: #ffffff !important;
+            --text-muted: #f3f4f6 !important;
+            --text-header: #ffff00 !important;
+            --border-color: #ffff00 !important;
+            --accent-primary: #ffff00 !important;
+            --accent-hover: #e6e600 !important;
+            --accent-focus: #00ffff !important;
+            --highlight-bg: #ffff00 !important;
+            --highlight-text: #000000 !important;
+            --card-shadow: none !important;
+        }
+
+        body.high-contrast * {
+            border-color: var(--border-color) !important;
+        }
+
+        body.high-contrast button, 
+        body.high-contrast .btn-accessibility {
+            background-color: #ffff00 !important;
+            color: #000000 !important;
+            font-weight: 800 !important;
+        }
+
+        body.high-contrast button:hover,
+        body.high-contrast .btn-accessibility:hover {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+
+        html {
+            font-size: var(--font-base-size);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.7;
+            transition: background-color 0.2s ease, color 0.2s ease, font-size 0.2s ease;
+        }
+
+        /* Visible high-contrast focus rings for keyboard navigation */
+        a:focus-visible, 
+        button:focus-visible, 
+        input:focus-visible, 
+        details:focus-visible {
+            outline: 4px solid var(--accent-focus) !important;
+            outline-offset: 4px !important;
+            border-radius: 4px;
+        }
+
+        .reading-highlight {
+            background-color: var(--highlight-bg) !important;
+            color: var(--highlight-text) !important;
+            border-radius: 4px;
+            padding: 2px 4px;
+            box-shadow: 0 0 8px rgba(250, 204, 21, 0.6);
+        }
+
+        .card-custom {
+            background-color: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Custom Toast Notification */
+        #toast-message {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: none;
+            max-width: 90vw;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Accessibility Toolbar / Sticky Header -->
+    <aside aria-label="Barra de Ferramentas de Acessibilidade" class="sticky top-0 z-50 bg-slate-900 text-white shadow-xl py-3 px-4 border-b-2 border-amber-400">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-2 font-bold text-lg text-amber-300">
+                <i class="fa-solid fa-universal-access text-2xl" aria-hidden="true"></i>
+                <span>Recursos de Acessibilidade:</span>
+            </div>
+
+            <!-- Controls Group -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Text Zoom controls -->
+                <button id="btn-zoom-in" class="btn-accessibility bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded-lg flex items-center gap-1 text-base transition" title="Aumentar tamanho da letra" aria-label="Aumentar tamanho da letra">
+                    <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+                    <span>Texto +</span>
+                </button>
+                <button id="btn-zoom-out" class="btn-accessibility bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded-lg flex items-center gap-1 text-base transition" title="Diminuir tamanho da letra" aria-label="Diminuir tamanho da letra">
+                    <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
+                    <span>Texto -</span>
+                </button>
+                <button id="btn-zoom-reset" class="btn-accessibility bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 px-3 rounded-lg text-sm transition" title="Restaurar tamanho normal" aria-label="Restaurar tamanho normal do texto">
+                    Normal
+                </button>
+
+                <div class="h-6 w-px bg-slate-600 hidden sm:block"></div>
+
+                <!-- Contrast control -->
+                <button id="btn-contrast" class="btn-accessibility bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2 px-3 rounded-lg flex items-center gap-2 text-base transition" title="Alternar Modo de Alto Contraste" aria-label="Alternar Alto Contraste">
+                    <i class="fa-solid fa-circle-half-stroke text-lg" aria-hidden="true"></i>
+                    <span id="contrast-label">Alto Contraste</span>
+                </button>
+
+                <div class="h-6 w-px bg-slate-600 hidden sm:block"></div>
+
+                <!-- Text-to-speech master controls -->
+                <button id="btn-read-page" class="btn-accessibility bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-lg flex items-center gap-2 text-base transition" title="Ler página inteira em voz alta" aria-label="Ouvir a página inteira em voz alta">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                    <span id="tts-btn-text">Ler Página</span>
+                </button>
+                <button id="btn-stop-speech" class="btn-accessibility bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-3 rounded-lg hidden flex items-center gap-1 text-base transition" title="Parar de ler" aria-label="Parar leitura em voz alta">
+                    <i class="fa-solid fa-circle-stop" aria-hidden="true"></i>
+                    <span>Parar</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Banner / Header -->
+    <header class="bg-blue-900 text-white py-10 px-4 border-b-4 border-amber-400">
+        <div class="max-w-5xl mx-auto text-center space-y-4">
+            <div class="inline-flex items-center gap-3 bg-blue-800/80 px-4 py-2 rounded-full border border-blue-400 text-amber-300 font-bold text-sm sm:text-base">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <span>Guia Prático de Cidadania e Proteção Online</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                Segurança & Direitos Digitais da Pessoa Idosa
+            </h1>
+            <p class="text-xl sm:text-2xl text-blue-100 max-w-3xl mx-auto font-medium">
+                Navegue na internet com tranquilidade, conheça seus direitos e aprenda a se proteger contra golpes.
+            </p>
+        </div>
+    </header>
+
+    <!-- Navigation Shortcuts -->
+    <nav aria-label="Navegação Rápida" class="bg-slate-200 py-3 px-4 shadow-inner">
+        <div class="max-w-5xl mx-auto flex flex-wrap justify-center gap-3 text-base sm:text-lg font-bold">
+            <a href="#direitos" class="text-blue-900 hover:underline px-3 py-1 bg-white rounded-md shadow-sm border border-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-scale-balanced text-amber-600" aria-hidden="true"></i> Seus Direitos
+            </a>
+            <a href="#dicas-seguranca" class="text-blue-900 hover:underline px-3 py-1 bg-white rounded-md shadow-sm border border-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-lock text-emerald-600" aria-hidden="true"></i> Dicas de Segurança
+            </a>
+            <a href="#golpes-comuns" class="text-blue-900 hover:underline px-3 py-1 bg-white rounded-md shadow-sm border border-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-red-600" aria-hidden="true"></i> Golpes Comuns
+            </a>
+            <a href="#quiz" class="text-blue-900 hover:underline px-3 py-1 bg-white rounded-md shadow-sm border border-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-circle-question text-purple-600" aria-hidden="true"></i> Teste Seus Conhecimentos
+            </a>
+            <a href="#ajuda" class="text-blue-900 hover:underline px-3 py-1 bg-white rounded-md shadow-sm border border-slate-300 flex items-center gap-2">
+                <i class="fa-solid fa-phone-volume text-blue-600" aria-hidden="true"></i> Onde Pedir Ajuda
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 space-y-12">
+
+        <!-- SECTION 1: Direitos Digitais -->
+        <section id="direitos" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center justify-between border-b-4 border-blue-600 pb-3">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-900 flex items-center gap-3">
+                    <i class="fa-solid fa-scale-balanced text-amber-500" aria-hidden="true"></i>
+                    <span>Direitos Digitais da Pessoa Idosa</span>
+                </h2>
+                <button class="btn-read-section text-sm bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold py-1 px-3 rounded-lg border border-blue-300 flex items-center gap-1" data-target="direitos-content" aria-label="Ouvir a seção de Direitos Digitais">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Ouvir Seção
+                </button>
+            </div>
+
+            <div id="direitos-content" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Card 1 -->
+                <article class="card-custom p-6 space-y-3">
+                    <div class="text-amber-600 text-3xl font-bold flex items-center gap-3">
+                        <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+                        <h3 class="text-xl font-bold text-slate-900">Privacidade e Proteção de Dados</h3>
+                    </div>
+                    <p class="text-slate-700">
+                        A <strong>Lei Geral de Proteção de Dados (LGPD)</strong> e o <strong>Estatuto da Pessoa Idosa</strong> garantem que nenhuma empresa ou pessoa pode usar seus dados pessoais (CPF, número de benefício do INSS, endereço ou telefone) sem a sua autorização expressa.
+                    </p>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="card-custom p-6 space-y-3">
+                    <div class="text-blue-600 text-3xl font-bold flex items-center gap-3">
+                        <i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+                        <h3 class="text-xl font-bold text-slate-900">Atendimento Prioritário Humano</h3>
+                    </div>
+                    <p class="text-slate-700">
+                        Você tem o direito de receber atendimento presencial ou suporte humano por telefone se tiver dificuldades para acessar serviços em sites, aplicativos de bancos ou do governo. A tecnologia deve ajudar, nunca excluir.
+                    </p>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="card-custom p-6 space-y-3">
+                    <div class="text-emerald-600 text-3xl font-bold flex items-center gap-3">
+                        <i class="fa-solid fa-ban" aria-hidden="true"></i>
+                        <h3 class="text-xl font-bold text-slate-900">Proteção contra Ofertas Abusivas</h3>
+                    </div>
+                    <p class="text-slate-700">
+                        É proibida a pressão comercial ou assédio por chamadas telefônicas e mensagens oferecendo empréstimos consignados e cartão de crédito sem a solicitação do idoso.
+                    </p>
+                </article>
+
+                <!-- Card 4 -->
+                <article class="card-custom p-6 space-y-3">
+                    <div class="text-purple-600 text-3xl font-bold flex items-center gap-3">
+                        <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                        <h3 class="text-xl font-bold text-slate-900">Inclusão Digital e Aprendizado</h3>
+                    </div>
+                    <p class="text-slate-700">
+                        O Poder Público deve promover cursos e capacitações acessíveis para que as pessoas idosas aprendam a navegar na internet com autonomia, respeito e segurança.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Dicas Práticas de Segurança -->
+        <section id="dicas-seguranca" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center justify-between border-b-4 border-emerald-600 pb-3">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-900 flex items-center gap-3">
+                    <i class="fa-solid fa-shield-cat text-emerald-600" aria-hidden="true"></i>
+                    <span>Dicas de Ouro para sua Segurança</span>
+                </h2>
+                <button class="btn-read-section text-sm bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold py-1 px-3 rounded-lg border border-emerald-300 flex items-center gap-1" data-target="dicas-content" aria-label="Ouvir a seção de Dicas de Segurança">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Ouvir Seção
+                </button>
+            </div>
+
+            <div id="dicas-content" class="space-y-4">
+                <div class="card-custom p-6 border-l-8 border-l-emerald-500 flex flex-col sm:flex-row gap-4 items-start">
+                    <div class="bg-emerald-100 text-emerald-800 p-4 rounded-full text-2xl flex-shrink-0" aria-hidden="true">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-xl font-bold text-slate-900">1. Crie Senhas Fortes e Não Anote no Celular</h3>
+                        <p class="text-slate-700">
+                            Evite datas de aniversário ou sequências simples como "123456". Misture letras e números. Guarde suas senhas em um caderno em casa, em local seguro, e nunca compartilhe por WhatsApp.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-custom p-6 border-l-8 border-l-blue-500 flex flex-col sm:flex-row gap-4 items-start">
+                    <div class="bg-blue-100 text-blue-800 p-4 rounded-full text-2xl flex-shrink-0" aria-hidden="true">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-xl font-bold text-slate-900">2. Desconfie de Pedidos de Dinheiro por WhatsApp</h3>
+                        <p class="text-slate-700">
+                            Se um filho, neto ou parente mandar mensagem dizendo que trocou de número e pedir uma transferência urgente (Pix), <strong>NÃO pague imediatamente!</strong> Ligue para o número antigo da pessoa para confirmar a história.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-custom p-6 border-l-8 border-l-amber-500 flex flex-col sm:flex-row gap-4 items-start">
+                    <div class="bg-amber-100 text-amber-800 p-4 rounded-full text-2xl flex-shrink-0" aria-hidden="true">
+                        <i class="fa-solid fa-link-slash"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-xl font-bold text-slate-900">3. Cuidado ao Clicar em Links Enviados por SMS ou E-mail</h3>
+                        <p class="text-slate-700">
+                            Bancos e órgãos como o INSS ou Correios <strong>não enviam links</strong> pedindo confirmação de senha ou recadastramento por SMS ou mensagem. Na dúvida, não clique.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-custom p-6 border-l-8 border-l-purple-500 flex flex-col sm:flex-row gap-4 items-start">
+                    <div class="bg-purple-100 text-purple-800 p-4 rounded-full text-2xl flex-shrink-0" aria-hidden="true">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-xl font-bold text-slate-900">4. Ative a Confirmação em Duas Etapas no WhatsApp</h3>
+                        <p class="text-slate-700">
+                            Essa função cria uma senha de 6 dígitos necessária para instalar seu WhatsApp em outro telefone. Isso impede que criminosos clonem seu número de telefone.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Golpes Comuns e Como Evitar -->
+        <section id="golpes-comuns" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center justify-between border-b-4 border-red-600 pb-3">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-900 flex items-center gap-3">
+                    <i class="fa-solid fa-triangle-exclamation text-red-600" aria-hidden="true"></i>
+                    <span>Conheça os Golpes Mais Comuns</span>
+                </h2>
+                <button class="btn-read-section text-sm bg-red-100 hover:bg-red-200 text-red-900 font-bold py-1 px-3 rounded-lg border border-red-300 flex items-center gap-1" data-target="golpes-content" aria-label="Ouvir a seção de Golpes Comuns">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Ouvir Seção
+                </button>
+            </div>
+
+            <p class="text-slate-700 font-medium text-lg">
+                Clique nos títulos abaixo para expandir e ver como se proteger de cada golpe:
+            </p>
+
+            <div id="golpes-content" class="space-y-4">
+                <!-- Accordion 1 -->
+                <details class="card-custom p-4 group [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between cursor-pointer font-bold text-xl text-slate-900 p-2 hover:bg-slate-100 rounded-lg transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-brands fa-whatsapp text-emerald-600 text-2xl" aria-hidden="true"></i>
+                            Golpe do "Novo Número de Telefone"
+                        </span>
+                        <span class="bg-blue-100 text-blue-800 text-sm py-1 px-3 rounded-full font-bold group-open:bg-amber-100 group-open:text-amber-800">
+                            Ver mais <i class="fa-solid fa-chevron-down group-open:rotate-180 transition-transform ml-1" aria-hidden="true"></i>
+                        </span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-200 text-slate-700 space-y-3">
+                        <p><strong>Como funciona:</strong> O golpista usa a foto de um familiar seu e manda mensagem dizendo: <em>"Mãe/Pai, troquei de número, anota o novo aí. Preciso pagar uma conta urgente hoje, faz um Pix pra mim?"</em></p>
+                        <div class="bg-red-50 border-l-4 border-red-500 p-3 text-red-900 font-bold rounded">
+                            <i class="fa-solid fa-circle-exclamation mr-1" aria-hidden="true"></i> Como evitar: Nunca faça transferências. Ligue no número antigo do parente ou para um conhecido para checar se ele realmente trocou de telefone.
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Accordion 2 -->
+                <details class="card-custom p-4 group [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between cursor-pointer font-bold text-xl text-slate-900 p-2 hover:bg-slate-100 rounded-lg transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-phone text-blue-600 text-2xl" aria-hidden="true"></i>
+                            Golpe da Falsa Central do Banco
+                        </span>
+                        <span class="bg-blue-100 text-blue-800 text-sm py-1 px-3 rounded-full font-bold group-open:bg-amber-100 group-open:text-amber-800">
+                            Ver mais <i class="fa-solid fa-chevron-down group-open:rotate-180 transition-transform ml-1" aria-hidden="true"></i>
+                        </span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-200 text-slate-700 space-y-3">
+                        <p><strong>Como funciona:</strong> Uma ligação telefônica avisa sobre uma "compra suspeita no seu cartão" e pede para você confirmar sua senha ou digita-la no teclado para cancelar a operação.</p>
+                        <div class="bg-red-50 border-l-4 border-red-500 p-3 text-red-900 font-bold rounded">
+                            <i class="fa-solid fa-circle-exclamation mr-1" aria-hidden="true"></i> Como evitar: O banco NUNCA liga pedindo sua senha nem solicita transferência Pix para "cancelar compras". Desligue imediatamente a ligação!
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Accordion 3 -->
+                <details class="card-custom p-4 group [&_summary::-webkit-details-marker]:hidden">
+                    <summary class="flex items-center justify-between cursor-pointer font-bold text-xl text-slate-900 p-2 hover:bg-slate-100 rounded-lg transition">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-hand-holding-dollar text-amber-600 text-2xl" aria-hidden="true"></i>
+                            Golpe do Empréstimo Consignado Não Solicitado
+                        </span>
+                        <span class="bg-blue-100 text-blue-800 text-sm py-1 px-3 rounded-full font-bold group-open:bg-amber-100 group-open:text-amber-800">
+                            Ver mais <i class="fa-solid fa-chevron-down group-open:rotate-180 transition-transform ml-1" aria-hidden="true"></i>
+                        </span>
+                    </summary>
+                    <div class="mt-4 pt-4 border-t border-slate-200 text-slate-700 space-y-3">
+                        <p><strong>Como funciona:</strong> Um valor sem explicação cai na sua conta bancária e depois começam a descontar parcelas com juros do seu benefício previdenciário.</p>
+                        <div class="bg-red-50 border-l-4 border-red-500 p-3 text-red-900 font-bold rounded">
+                            <i class="fa-solid fa-circle-exclamation mr-1" aria-hidden="true"></i> Como evitar: Não gaste o dinheiro depositado por engano. Entre em contato com seu banco e cadastre o bloqueio de empréstimos no aplicativo "Meu INSS".
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Quiz Interativo de Aprendizado -->
+        <section id="quiz" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center justify-between border-b-4 border-purple-600 pb-3">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-900 flex items-center gap-3">
+                    <i class="fa-solid fa-circle-question text-purple-600" aria-hidden="true"></i>
+                    <span>Teste Seus Conhecimentos (Simulador)</span>
+                </h2>
+                <button class="btn-read-section text-sm bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold py-1 px-3 rounded-lg border border-purple-300 flex items-center gap-1" data-target="quiz-card" aria-label="Ouvir a seção do Teste">
+                    <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Ouvir Seção
+                </button>
+            </div>
+
+            <div id="quiz-card" class="card-custom p-6 bg-purple-50/50 space-y-6">
+                <p class="text-slate-800 text-lg font-semibold">
+                    Responda à pergunta abaixo para testar sua atenção:
+                </p>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-300 space-y-4">
+                    <p class="text-xl font-bold text-slate-900">
+                        <i class="fa-solid fa-envelope-open-text text-amber-500 mr-2" aria-hidden="true"></i>
+                        Pergunta: Você recebe uma mensagem SMS do número 28000 dizendo: <em>"Seu cartão de crédito foi bloqueado por segurança. Clique no link para reativar."</em> O que você deve fazer?
+                    </p>
+
+                    <div class="space-y-3 text-lg">
+                        <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50 font-medium transition flex items-center gap-3" data-correct="false">
+                            <span class="w-8 h-8 rounded-full bg-slate-300 text-slate-800 flex items-center justify-center font-bold">A</span>
+                            <span>Clicar no link imediatamente para desbloquear o cartão.</span>
+                        </button>
+
+                        <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50 font-medium transition flex items-center gap-3" data-correct="true">
+                            <span class="w-8 h-8 rounded-full bg-slate-300 text-slate-800 flex items-center justify-center font-bold">B</span>
+                            <span>Ignorar o link, apagar o SMS e, se tiver dúvida, ligar no número oficial atrás do meu cartão.</span>
+                        </button>
+
+                        <button class="quiz-option w-full text-left p-4 rounded-lg border-2 border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50 font-medium transition flex items-center gap-3" data-correct="false">
+                            <span class="w-8 h-8 rounded-full bg-slate-300 text-slate-800 flex items-center justify-center font-bold">C</span>
+                            <span>Encaminhar a mensagem para todos os meus amigos do WhatsApp.</span>
+                        </button>
+                    </div>
+
+                    <div id="quiz-feedback" class="hidden p-4 rounded-lg text-lg font-bold border-2" role="alert"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: Onde Pedir Ajuda -->
+        <section id="ajuda" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center justify-between border-b-4 border-blue-600 pb-3">
+                <h2 class
